@@ -18,7 +18,8 @@ build/
 # Environment files
 .env
 .env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Logs
 *.log
@@ -45,6 +46,14 @@ coverage/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local tooling, caches and temporary files
+.tmp/
+tmp/
+.cache/
+*.pid
+*.tmp
+*.temp
 
 # Misc
 *.local
