@@ -1,9 +1,13 @@
+import { useEffect, useRef, useState } from 'react';
 import { Sparkles, Undo2, Redo2, Minus, Plus, Download, X, Type, Palette, AlignLeft, AlignCenter, AlignRight, RotateCcw, Zap } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 interface UMLForgePreviewProps {
   className?: string;
 }
+
+const CANVAS_WIDTH = 900;
+const CANVAS_HEIGHT = 440;
 
 const shapeCategories = [
   {
@@ -34,18 +38,19 @@ const toolbarItems = [
   { icon: Download, label: 'Export' },
 ];
 
-function ToolbarButton({ icon: Icon, label, active = false }: { icon: React.ComponentType<{ className?: string }>; label: string; active?: boolean }) {
+function ToolbarButton({ icon: Icon, label, active = false, className }: { icon: React.ComponentType<{ className?: string }>; label: string; active?: boolean; className?: string }) {
   return (
     <button
       className={cn(
-        'flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium transition-all',
+        'flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-all sm:px-3',
         active
           ? 'bg-primary text-primary-foreground shadow-sm'
-          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+        className,
       )}
       title={label}
     >
-      <Icon className="h-3.5 w-3.5" />
+      <Icon className="h-3.5 w-3.5 shrink-0" />
       <span className="hidden sm:inline">{label}</span>
     </button>
   );
@@ -150,27 +155,44 @@ function ConnectionLine({ x1, y1, x2, y2, label }: { x1: number; y1: number; x2:
 }
 
 export function UMLForgePreview({ className }: UMLForgePreviewProps) {
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const [canvasSize, setCanvasSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const measure = () => setCanvasSize({ width: canvas.clientWidth, height: canvas.clientHeight });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+
+  const canvasScale = canvasSize.width > 0 && canvasSize.height > 0
+    ? Math.min(canvasSize.width / CANVAS_WIDTH, canvasSize.height / CANVAS_HEIGHT, 1)
+    : 1;
+
   return (
     <div className={cn('flex h-full w-full flex-col overflow-hidden bg-white', className)}>
       {/* Top Toolbar */}
-      <div className="flex h-12 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4">
-        <div className="flex items-center gap-3">
-          <span className="font-bold text-slate-900">UMLForge</span>
-          <div className="h-5 w-px bg-slate-200" />
-          <div className="flex items-center gap-1">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-2 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+          <span className="shrink-0 font-bold text-slate-900">UMLForge</span>
+          <div className="hidden h-5 w-px shrink-0 bg-slate-200 sm:block" />
+          <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
             {toolbarItems.map((item, i) => (
-              <ToolbarButton key={i} icon={item.icon} label={item.label} />
+              <ToolbarButton key={i} icon={item.icon} label={item.label} className={i >= 2 ? 'hidden sm:flex' : undefined} />
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <button className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 sm:px-3">
             <RotateCcw className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Layout</span>
+            <span className="hidden md:inline">Layout</span>
           </button>
-          <button className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all">
+          <button className="flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] font-medium text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900 sm:px-3">
             <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-            <span className="hidden sm:inline">AI Generate</span>
+            <span className="hidden md:inline">AI Generate</span>
           </button>
         </div>
       </div>
@@ -197,61 +219,66 @@ export function UMLForgePreview({ className }: UMLForgePreviewProps) {
         </div>
 
         {/* Center Canvas */}
-        <div className="relative flex-1 min-w-0 overflow-hidden bg-white">
+        <div ref={canvasRef} className="relative min-h-0 min-w-0 flex-1 overflow-hidden bg-white">
           {/* Grid background */}
           <div className="absolute inset-0 grid-bg opacity-50" />
-          
-          {/* Canvas content */}
-          <div className="relative h-full w-full">
-            {/* Connections */}
-            <ConnectionLine x1={300} y1={160} x2={480} y2={160} label="enrolls" />
-            <ConnectionLine x1={480} y1={240} x2={480} y2={320} label="teaches" />
-            <ConnectionLine x1={660} y1={160} x2={480} y2={160} label="manages" />
-            
-            {/* Nodes */}
-            {/* Student */}
-            <CanvasNode
-              label="Student"
-              subItems={['+ id: int', '+ name: string', '+ email: string', '+ enroll(course): void']}
-              x={180}
-              y={100}
-              width={180}
-              height={140}
-            />
-            
-            {/* Course */}
-            <CanvasNode
-              label="Course"
-              subItems={['+ id: int', '+ title: string', '+ credits: int', '+ getStudents(): Student[]']}
-              x={480}
-              y={100}
-              width={180}
-              height={140}
-            />
-            
-            {/* Teacher */}
-            <CanvasNode
-              label="Teacher"
-              subItems={['+ id: int', '+ name: string', '+ department: string', '+ teach(course): void']}
-              x={480}
-              y={280}
-              width={180}
-              height={120}
-            />
-            
-            {/* Admin */}
-            <CanvasNode
-              label="Admin"
-              subItems={['+ id: int', '+ name: string', '+ role: string', '+ manageUsers(): void']}
-              x={660}
-              y={100}
-              width={160}
-              height={120}
-            />
+
+          {/* Canvas content is authored on a fixed artboard and scaled to fit. */}
+          <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+            <div
+              className="relative shrink-0"
+              style={{ width: CANVAS_WIDTH, height: CANVAS_HEIGHT, transform: `scale(${canvasScale})` }}
+            >
+              {/* Connections */}
+              <ConnectionLine x1={300} y1={160} x2={480} y2={160} label="enrolls" />
+              <ConnectionLine x1={480} y1={240} x2={480} y2={320} label="teaches" />
+              <ConnectionLine x1={660} y1={160} x2={480} y2={160} label="manages" />
+
+              {/* Nodes */}
+              {/* Student */}
+              <CanvasNode
+                label="Student"
+                subItems={['+ id: int', '+ name: string', '+ email: string', '+ enroll(course): void']}
+                x={180}
+                y={100}
+                width={180}
+                height={140}
+              />
+
+              {/* Course */}
+              <CanvasNode
+                label="Course"
+                subItems={['+ id: int', '+ title: string', '+ credits: int', '+ getStudents(): Student[]']}
+                x={480}
+                y={100}
+                width={180}
+                height={140}
+              />
+
+              {/* Teacher */}
+              <CanvasNode
+                label="Teacher"
+                subItems={['+ id: int', '+ name: string', '+ department: string', '+ teach(course): void']}
+                x={480}
+                y={280}
+                width={180}
+                height={120}
+              />
+
+              {/* Admin */}
+              <CanvasNode
+                label="Admin"
+                subItems={['+ id: int', '+ name: string', '+ role: string', '+ manageUsers(): void']}
+                x={660}
+                y={100}
+                width={160}
+                height={120}
+              />
+            </div>
           </div>
 
           {/* AI Assistant floating panel */}
-          <div className="absolute bottom-4 right-4 z-10 w-72 rounded-xl border border-slate-200 bg-white shadow-lg">
+          <div className="absolute bottom-4 right-4 z-10 hidden w-72 rounded-xl border border-slate-200 bg-white shadow-lg sm:block">
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2 rounded-t-xl">
               <div className="flex items-center gap-2">
                 <div className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100">
