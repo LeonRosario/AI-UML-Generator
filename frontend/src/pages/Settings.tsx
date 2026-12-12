@@ -42,7 +42,7 @@ export function Settings() {
       </div>
 
       <div className="mt-6 flex flex-col gap-6 md:flex-row">
-        <nav className="flex shrink-0 gap-1 overflow-x-auto md:w-48 md:flex-col">
+        <nav className="flex shrink-0 flex-wrap gap-1 md:w-48 md:flex-col">
           {TABS.map((t) => (
             <button
               key={t.id}
