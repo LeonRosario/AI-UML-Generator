@@ -26,7 +26,7 @@ import { cn } from '@/lib/cn';
 import './laptop-showcase.css';
 
 const EASE = [0.19, 1, 0.22, 1] as const;
-const COPY_DELAY = 2200;
+const COPY_DELAY = 900;
 const LID_DELAY = 1.4;
 
 const STAGE_WIDTH = 760;
