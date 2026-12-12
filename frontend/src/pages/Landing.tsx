@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Brain,
-  CheckCircle2,
   FileType2,
   GitBranch,
   History,
   MousePointerClick,
-  Sparkles,
   Workflow,
   Zap,
 } from 'lucide-react';
@@ -15,13 +13,13 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/navbar/Navbar';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
 import { UMLDemo } from '@/components/marketing/UMLDemo';
+import { CinematicHero } from '@/components/marketing/CinematicHero';
 import { HowItWorks } from '@/components/ui/HowItWorks';
 import TextBlockAnimation from '@/components/ui/text-block-animation';
 import { ContainerScroll } from '@/components/ui/container-scroll-animation';
 import { UMLForgePreview } from '@/components/uml/UMLForgePreview';
-import { USE_CASE, DIAGRAMS_BY_TYPE, DIAGRAM_TYPE_LABELS } from '@/data/diagrams';
+import { DIAGRAMS_BY_TYPE, DIAGRAM_TYPE_LABELS } from '@/data/diagrams';
 import type { DiagramType } from '@/types';
 import { Logo } from '@/components/ui/Logo';
 import { cn } from '@/lib/cn';
@@ -94,75 +92,9 @@ export function Landing() {
 
   return (
     <div className="min-h-screen bg-white">
-      <Navbar />
+      <Navbar variant="cinematic" />
 
-      {/* ---------- Hero ---------- */}
-      <section className="relative overflow-hidden border-b border-slate-200">
-        <div className="pointer-events-none absolute -top-40 left-1/2 h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-indigo-100/40 blur-3xl" />
-        <div className="relative mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-16 lg:grid-cols-[1fr_1.15fr] lg:gap-10 lg:pb-24 lg:pt-20">
-          <div className="flex flex-col items-start justify-center">
-            <motion.div {...fadeUp}>
-              <Badge className="mb-5 border-indigo-100 bg-indigo-50 text-indigo-600">
-                <Sparkles className="h-3 w-3" /> Powered by AI
-              </Badge>
-            </motion.div>
-            <TextBlockAnimation blockColor="#6366f1" animateOnScroll={false} delay={0.2} duration={0.8}>
-              <h1 className="text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.4rem]">
-                Turn Requirements Into{' '}
-                <span className="text-indigo-500">UML Diagrams</span> With AI
-              </h1>
-            </TextBlockAnimation>
-            <TextBlockAnimation blockColor="#a78bfa" delay={0.3} duration={0.6} stagger={0.04}>
-              <p className="mt-5 max-w-lg text-lg leading-relaxed text-slate-500">
-                Describe your software system in plain English and let UMLForge automatically generate structured,
-                editable UML diagrams.
-              </p>
-            </TextBlockAnimation>
-            <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.15 }} className="mt-8 flex flex-wrap gap-3">
-              <Link to="/app/projects">
-                <Button size="lg">
-                  Generate Diagram <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <a href="#features">
-                <Button size="lg" variant="outline">
-                  Explore Features
-                </Button>
-              </a>
-            </motion.div>
-            <motion.div {...fadeUp} transition={{ ...fadeUp.transition, delay: 0.2 }} className="mt-8 flex items-center gap-5 text-sm text-slate-400">
-              <span className="flex items-center gap-1.5">
-                <CheckMini /> No setup required
-              </span>
-              <span className="flex items-center gap-1.5">
-                <CheckMini /> Free starter plan
-              </span>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 24, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-            className="relative"
-          >
-            <div className="absolute -inset-4 rounded-2xl bg-gradient-to-b from-indigo-100/60 to-transparent blur-xl" />
-            <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-lift">
-              <div className="flex items-center gap-1.5 border-b border-slate-200 bg-white px-4 py-2.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
-                <span className="ml-3 rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-[11px] text-slate-500">
-                  student-portal—usecase
-                </span>
-              </div>
-              <div className="grid-bg h-[380px] sm:h-[440px]">
-                <UMLDemo diagram={USE_CASE} animate className="[&_.react-flow]:h-full" />
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <CinematicHero />
 
       {/* ---------- Container Scroll Product Showcase ---------- */}
       <ContainerScrollSection />
@@ -211,20 +143,20 @@ export function Landing() {
           {[
             {
               name: 'Starter',
-              price: '$0',
+              price: 0,
               desc: 'For personal experiments.',
               points: ['5 diagrams / month', 'Class & use case', 'PNG export', 'AI chat (10 messages)'],
             },
             {
               name: 'Pro',
-              price: '$12',
+              price: 12,
               desc: 'For individual developers',
               points: ['Unlimited diagrams', 'All 5 diagram types', 'PNG, SVG, PDF export', 'Unlimited AI chat', 'Version history'],
               featured: true,
             },
             {
               name: 'Team',
-              price: '$29',
+              price: 29,
               desc: 'For teams and studios',
               points: ['Everything in Pro', 'Shared workspaces', 'SSO & audit log', 'Priority support'],
             },
